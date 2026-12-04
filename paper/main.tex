@@ -5,26 +5,30 @@
 %  the author's own inference or illustrative estimate are flagged in
 %  the text ("we estimate", "illustrative") and in docs/VERIFICATION.md.
 % =====================================================================
-\documentclass[11pt,a4paper]{article}
+\documentclass[a4paper,12pt,titlepage]{article}
 
 % ---------------------------------------------------------------- layout
-\usepackage[a4paper,margin=2.1cm,top=2.3cm,bottom=2.5cm,headsep=0.9cm]{geometry}
+% Page layout, fonts and headers follow the author's earlier LaTeX work
+% (Fabricating Labs, TheBeachLab/sustainable-innovation-spaces).
+\usepackage[includehead,includefoot]{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2cm,bottom=2cm}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{newtxtext,newtxmath}
-\usepackage[default=false,semibold]{sourcesanspro}
-\usepackage[final]{microtype}
+\usepackage{lmodern}
+\usepackage{microtype}
 \usepackage[english]{babel}
 \usepackage{csquotes}
 \usepackage{xcolor}
 \usepackage{graphicx}
+\usepackage{amsmath,amssymb}
 \usepackage{booktabs,tabularx,multirow,array}
 \usepackage{siunitx}
 \usepackage{enumitem}
 \usepackage{caption,subcaption}
 \usepackage{float}
-\usepackage{titlesec}
+\usepackage{placeins}
 \usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
 \usepackage[most]{tcolorbox}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit}
@@ -33,12 +37,14 @@
 \usepackage[backend=bibtex,style=authoryear-comp,maxcitenames=2,maxbibnames=7,uniquename=false,uniquelist=false,dashed=false]{biblatex}
 \addbibresource{references.bib}
 \AtEveryBibitem{\clearfield{urlyear}\clearfield{urlmonth}\clearfield{urlday}}
-\setlength{\bibitemsep}{0.15em}
-\usepackage[colorlinks=true,linkcolor=leaf,citecolor=leaf,urlcolor=leaf]{hyperref}
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburllcpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+\usepackage[hidelinks,pdfencoding=auto]{hyperref}
 \hypersetup{pdftitle={LEED Certification for Tiny Homes},pdfauthor={Francisco Sanchez Arroyo, Dipl.-Ing.},pdfkeywords={LEED, LEED v5, tiny houses, tiny homes, decarbonisation, embodied carbon}}
 \usepackage[nameinlink,capitalise]{cleveref}
 
-% ---------------------------------------------------------------- colours
+% ---------------------------------------------------------------- figure colours
 \definecolor{leaf}{HTML}{2E6B3F}
 \definecolor{moss}{HTML}{7FA37A}
 \definecolor{sand}{HTML}{F3EFE4}
@@ -47,62 +53,40 @@
 \definecolor{mist}{HTML}{E7EEE8}
 
 % ---------------------------------------------------------------- styling
-\setlength{\parskip}{0.35em}
-\setlength{\parindent}{0pt}
-\linespread{1.0}
-\captionsetup{font=small,labelfont={bf,sf,color=leaf},format=plain,skip=5pt}
-\captionsetup[sub]{font=footnotesize,labelfont={bf,sf}}
-\titleformat{\section}{\sffamily\Large\bfseries\color{leaf}}{\thesection}{0.7em}{}
-\titleformat{\subsection}{\sffamily\large\bfseries\color{slate}}{\thesubsection}{0.6em}{}
-\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{slate}}{\thesubsubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{1.3em}{0.5em}
-\titlespacing*{\subsection}{0pt}{1.0em}{0.35em}
-\titlespacing*{\subsubsection}{0pt}{0.8em}{0.25em}
-\setlist{itemsep=0.15em,topsep=0.3em,leftmargin=1.3em}
+\setlength{\parskip}{0.6\baselineskip}
 \sisetup{group-separator={,},group-minimum-digits=4}
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{slate}LEED Certification for Tiny Homes}
-\fancyhead[R]{\sffamily\footnotesize\color{slate}Working paper \textperiodcentered{} December 2026}
-\fancyfoot[C]{\sffamily\footnotesize\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{moss}\leaders\hrule height \headrulewidth\hfill}}
+\newtcolorbox{keybox}[1][]{colback=white,colframe=black,boxrule=0.5pt,arc=0pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,coltitle=black,
+  colbacktitle=white,titlerule=0.4pt,title=#1}
+\newtcolorbox{notebox}[1][]{colback=white,colframe=black,boxrule=0.5pt,arc=0pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,coltitle=black,
+  colbacktitle=white,titlerule=0.4pt,title=#1}
 
-\newtcolorbox{keybox}[1][]{enhanced,colback=mist,colframe=leaf,boxrule=0.6pt,
-  arc=2pt,left=7pt,right=7pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,
-  coltitle=white,colbacktitle=leaf,title=#1}
-\newtcolorbox{notebox}[1][]{enhanced,colback=sand,colframe=clay,boxrule=0.5pt,
-  arc=2pt,left=7pt,right=7pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,
-  coltitle=white,colbacktitle=clay,title=#1}
-
-\newcommand{\credit}[1]{\textsf{#1}}            % LEED credit code
+\newcommand{\credit}[1]{#1}                     % LEED credit code
 \newcommand{\ft}{\,ft\textsuperscript{2}}
 \newcommand{\msq}{\,m\textsuperscript{2}}
-\newcommand{\photo}[1]{{\scriptsize\color{slate}#1}}
+\newcommand{\photo}[1]{{\footnotesize #1}}
+
+\title{LEED Certification for Tiny Homes\\
+\Huge \textbf{Eligibility, credit strategy and lessons from real projects}}
+\author{by Francisco Sanchez Arroyo, Dipl.-Ing.}
+\date{December 2026}
 
 % =====================================================================
 \defbibnote{accessnote}{All web sources were last checked on 4~December~2026.}
 \begin{document}
 
-% ---------------------------------------------------------------- title
-\thispagestyle{empty}
-\begin{tcolorbox}[enhanced,colback=leaf,colframe=leaf,arc=0pt,outer arc=0pt,
-  left=14pt,right=14pt,top=14pt,bottom=14pt,width=\textwidth]
-{\color{white}\sffamily
-{\small\MakeUppercase{Working paper \textperiodcentered{} Green building rating systems}}\par\vspace{6pt}
-{\fontsize{24}{28}\selectfont\bfseries LEED Certification\\[2pt] for Tiny Homes}\par\vspace{8pt}
-{\large Eligibility, credit strategy and lessons from real projects}\par\vspace{10pt}
-{\normalsize Francisco Sanchez Arroyo, Dipl.-Ing.}\par
-{\small December 2026}}
-\end{tcolorbox}
+\maketitle
 
-\vspace{0.4em}
-\begin{tcolorbox}[enhanced,colback=sand,colframe=sand,arc=0pt,left=12pt,right=12pt,top=8pt,bottom=8pt]
-\textsf{\textbf{\color{leaf}Abstract.}}\enspace
+\begin{abstract}
 LEED v5, ratified by USGBC members in 2025 and open for certification since November 2025,
 reorganises green building certification around three impact areas (decarbonisation, quality of life,
 and ecological conservation and restoration) and introduces new prerequisites on climate resilience,
@@ -123,10 +107,20 @@ We conclude that LEED v5's carbon-centred logic suits tiny houses well, but that
 permanence rules, and its reliance on ASHRAE 90.1, require a residential adaptation before single tiny
 houses can be certified directly.
 
-\smallskip
-\textsf{\textbf{\color{leaf}Keywords:}} LEED; LEED v5; tiny houses; tiny homes; small dwellings; decarbonisation;
+\medskip
+\noindent\textbf{Keywords:} LEED; LEED v5; tiny houses; tiny homes; small dwellings; decarbonisation;
 embodied carbon; green building certification; housing sufficiency.
-\end{tcolorbox}
+\end{abstract}
+
+{\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+
+% Header and footer style
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\textit{\textbf{LEED Certification for Tiny Homes}}}
+\lhead{\textit{Eligibility, credit strategy and real projects}}
+\cfoot{-Page \thepage -}
 
 
 % =====================================================================
@@ -403,7 +397,7 @@ low-rise residential buildings fall outside the scope of ASHRAE~90.1, which make
 90.1-based energy credits an awkward fit for single-family dwellings; this is the author's inference and
 should be checked against the scope clause of the standard.
 
-\begin{table}[t]
+\begin{table}[!htbp]
   \centering\small
   \caption{LEED v5 BD+C New Construction prerequisites \autocite{usgbc2026bdc} and their fit with a tiny
   house. Fit ratings are the author's assessment.}
@@ -463,7 +457,7 @@ and our assessment of how readily a well-designed tiny house can earn them. The
 following subsections discuss the categories in which tiny houses have a structural advantage or
 disadvantage.
 
-\begin{table}[t]
+\begin{table}[!htbp]
   \centering\small
   \caption{Selected LEED v5 BD+C credits (New Construction points from \textcite{usgbc2026bdc}) and
   their achievability for tiny houses. Ratings and comments are the author's assessment.}
@@ -535,7 +529,7 @@ most tiny-house roofs, can cover 100\,\% of annual site energy, meeting the Plat
   \centering
   \begin{tikzpicture}
     \begin{axis}[
-      width=0.78\textwidth, height=5.3cm, xmin=100, xmax=2400, ymin=0, ymax=9,
+      width=0.78\textwidth, height=5.3cm, xmin=100, xmax=2400, xtick={200,600,1000,1400,1800,2200}, ymin=0, ymax=9,
       xlabel={\small Gross floor area (ft\textsuperscript{2})},
       ylabel={\small PV capacity (kW)},
       xticklabel style={font=\small,/pgf/number format/1000 sep={{,}}}, yticklabel style={font=\small},
@@ -717,7 +711,7 @@ the IRC sense; the smallest LEED Platinum homes are roughly twice that size. The
 the highest LEED tiers are reachable at small scale, and that LEED is often combined with Passive House or
 net-zero certification.
 
-\begin{table}[t]
+\begin{table}[!htbp]
   \centering\small
   \caption{Certified small homes and tiny houses. Floor areas as reported by the cited sources; where
   sources disagree, the range is given.}
@@ -938,6 +932,7 @@ being designed to v5 criteria; where certification is not possible, v5 can serve
 In the longer term, a v5 residential system with a sufficiency metric would
 allow LEED to recognise what tiny houses do best: using less.
 
+\FloatBarrier
 \section*{Notes}
 All sources were last checked on 4~December~2026. All facts are cited; author estimates are marked as such.
 The text is licensed under CC~BY~4.0; photographs keep their own licences (\cref{app:credits}).
@@ -952,7 +947,7 @@ The text is licensed under CC~BY~4.0; photographs keep their own licences (\cref
 All photographs were retrieved from Wikimedia Commons (file names below) on 4~December~2026 and only
 resized. CC~BY-SA images remain under their original licences
 (\url{https://creativecommons.org/licenses/}).\par\smallskip
-\begin{tabularx}{\textwidth}{@{}L{3.3cm}Y L{2.2cm}@{}}
+\noindent\begin{tabularx}{\textwidth}{@{}L{3.3cm}Y L{2.2cm}@{}}
   \toprule
   \textbf{Figure} & \textbf{Author; Commons file} & \textbf{Licence} \\
   \midrule
@@ -964,7 +959,7 @@ resized. CC~BY-SA images remain under their original licences
   \ref{fig:villages}a Tiny Homes Detroit & Andrew Jameson; \texttt{Detroit\_Tiny\_Houses\_1.jpg} & CC BY-SA 4.0 \\
   \ref{fig:villages}b Rosie's Village & Joe Mabel; \texttt{Rosie's\_Village\_01.jpg} & CC BY-SA 4.0 \\
   \ref{fig:villages}c Dignity Village & Seattle City Council; \texttt{Dignity\_Village\_tour5\_(14111686131).jpg} & CC0 1.0 \\
-  \ref{fig:villages}d Wohnbox & Naturpuur; \texttt{Tiny\_house,\_Wohnbox,\_Ludmannsdorf,\_K\"arnten.jpg} & CC BY-SA 4.0 \\
+  \ref{fig:villages}d Wohnbox & Naturpuur; \texttt{Tiny\_house,\allowbreak\_Wohnbox,\allowbreak\_Ludmannsdorf,\allowbreak\_K\"arnten.jpg} & CC BY-SA 4.0 \\
   \bottomrule
 \end{tabularx}
 }

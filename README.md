@@ -2,7 +2,7 @@
 
 **Working paper, December 2026, by Francisco Sanchez Arroyo, Dipl.-Ing.**
 
-📄 **[Read the PDF](paper/main.pdf)** (17 pages, A4)
+📄 **[Read the PDF](paper/main.pdf)** (24 pages, A4)
 
 This paper looks at whether, and how, tiny houses can obtain LEED certification, with particular attention to LEED v5 (USGBC, 2025). Under the International Residential Code, a tiny house is a dwelling of 400 ft² (37 m²) or less.
 
