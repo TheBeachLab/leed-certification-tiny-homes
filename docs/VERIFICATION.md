@@ -43,7 +43,7 @@ Each claim carries one label:
 | Movable buildings, including mobile homes, are excluded. Prefab and modular buildings qualify once permanently installed. | V | LEED v4 Homes guide excerpt |
 | MPR 3: BD+C and O+M need ≥1,000 ft²; ID+C needs ≥250 ft². | V | usgbc.org MPR page |
 | LEED Homes has no area minimum but requires a code-defined dwelling unit. | V | usgbc.org Homes certification guide |
-| Single-family fees: certification $225 for members and $300 for non-members. | V | usgbc.org fees page (no effective date shown) |
+| Single-family fees: certification $225 for members and $300 for non-members; batch $175 + $50 per home (members) and $225 + $75 per home (non-members). | V | usgbc.org fees page (no effective date shown) |
 | 2008 Home Size Adjustment: the formula, a range of −10 to +10, neutral sizes of 900 / 1,400 / 1,900 ft², and −10 pts at ≤610 ft². | V | LEED for Homes 2008 rating system, including errata |
 | v4 Home Size Adjuster: 1 pt for every 4 % below the reference size. | S | LEEDuser |
 | A single 400 ft² tiny house cannot be certified under v5. A THOW designed to move cannot be certified under any version. | I | Author's reading of the MPRs and v5 scope |
@@ -66,7 +66,6 @@ Each claim carries one label:
 | US median completed new single-family home in 2025: 2,142 ft². | V | US Census, Characteristics of New Housing |
 | Envelope-to-floor ratio 2 + 4h/√A: 3.8 at 37 m², 2.8 at 199 m². | I | Author's geometric calculation |
 | PV curve (700 + 4.5A kWh/yr, 1,300 kWh/kWp) and "about 2 kW covers 100 %". | **I** | Illustrative estimate, not a design value |
-| Indicative scorecard of 57–86 points. | **I** | Author's estimate. Not reviewed by a LEED Green Rater. |
 
 ## Real projects
 
@@ -87,9 +86,8 @@ Each claim carries one label:
 
 ## Open items
 
-1. Confirm with GBCI whether a village of detached tiny houses can be certified as one project under v5 BD+C (Route A).
-2. Confirm the Help Center statement on residential projects of ≤3 floors.
-3. Find a USGBC primary statement of the v5 BD+C certification thresholds.
-4. Check the scope clause of ASHRAE 90.1 for low-rise residential buildings.
-5. Find out whether any LEED-certified dwelling of ≤400 ft² exists, using the USGBC project directory.
-6. Have the indicative scorecard (Table 4) reviewed by a LEED Green Rater.
+1. Confirm the Help Center statement on residential projects of ≤3 floors.
+2. Find a USGBC primary statement of the v5 BD+C certification thresholds.
+3. Check the scope clause of ASHRAE 90.1 for low-rise residential buildings.
+4. Find out whether any LEED-certified dwelling of ≤400 ft² exists, using the USGBC project directory.
+5. Check whether German freedom of panorama covers the Diogene photo (see `IMAGE_CREDITS.md`).

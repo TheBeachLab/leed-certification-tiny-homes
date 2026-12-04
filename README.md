@@ -1,10 +1,10 @@
-# Implementing LEED v5 in Tiny Houses
+# LEED Certification for Tiny Homes
 
 **Working paper, December 2026, by Francisco Sanchez Arroyo, Dipl.-Ing.**
 
 📄 **[Read the PDF](paper/main.pdf)** (17 pages, A4)
 
-This paper looks at whether, and how, the LEED v5 green building rating system (USGBC, 2025) can be applied to tiny houses. Under the International Residential Code, a tiny house is a dwelling of 400 ft² (37 m²) or less.
+This paper looks at whether, and how, tiny houses can obtain LEED certification, with particular attention to LEED v5 (USGBC, 2025). Under the International Residential Code, a tiny house is a dwelling of 400 ft² (37 m²) or less.
 
 ## Main findings
 
@@ -18,10 +18,9 @@ This paper looks at whether, and how, the LEED v5 green building rating system (
    - 100 % renewable supply, which takes under 1 kW of rooftop PV for the Tier 1 capacity route;
    - a 20 % cut in embodied carbon.
 3. **Small buildings look worse per square metre but better per person.** LEED v5 BD+C has no size or sufficiency mechanism, unlike the Home Size Adjustment in LEED for Homes 2008.
-4. **The paper proposes three routes:**
-   - **A:** certify a tiny-house village as one LEED v5 BD+C project. This needs a ruling from GBCI, which certifies LEED projects.
-   - **B:** certify each home under LEED v4.1 Residential Single Family, while designing it to v5 criteria.
-   - **C:** design to v5 without seeking certification.
+4. **Two routes are open today:**
+   - A tiny house on a permanent foundation can be certified under LEED v4.1 Residential Single Family, individually or in a batch, while being designed to v5 criteria.
+   - Where certification is not possible, LEED v5 can serve as a design reference.
 
 ## Contents
 
