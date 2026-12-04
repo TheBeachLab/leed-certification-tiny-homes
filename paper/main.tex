@@ -1,0 +1,1015 @@
+% =====================================================================
+%  Implementing LEED v5 in Tiny Houses
+%  Build:  latexmk -pdf main.tex      (pdflatex + biber)
+%  Evidence convention: every factual claim is cited; claims that are
+%  the author's own inference or illustrative estimate are flagged in
+%  the text ("we estimate", "illustrative") and in docs/VERIFICATION.md.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- layout
+\usepackage[a4paper,margin=2.1cm,top=2.3cm,bottom=2.5cm,headsep=0.9cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[default=false,semibold]{sourcesanspro}
+\usepackage[final]{microtype}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,multirow,array}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\usepackage{caption,subcaption}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[backend=bibtex,style=authoryear-comp,maxcitenames=2,maxbibnames=7,uniquename=false,uniquelist=false,dashed=false]{biblatex}
+\addbibresource{references.bib}
+\AtEveryBibitem{\clearfield{urlyear}\clearfield{urlmonth}\clearfield{urlday}}
+\setlength{\bibitemsep}{0.15em}
+\usepackage[colorlinks=true,linkcolor=leaf,citecolor=leaf,urlcolor=leaf]{hyperref}
+\hypersetup{pdftitle={Implementing LEED v5 in Tiny Houses},pdfauthor={Francisco Sanchez Arroyo, Dipl.-Ing.},pdfkeywords={LEED v5, tiny houses, decarbonisation, embodied carbon}}
+\usepackage[nameinlink,capitalise]{cleveref}
+
+% ---------------------------------------------------------------- colours
+\definecolor{leaf}{HTML}{2E6B3F}
+\definecolor{moss}{HTML}{7FA37A}
+\definecolor{sand}{HTML}{F3EFE4}
+\definecolor{clay}{HTML}{B5653A}
+\definecolor{slate}{HTML}{3C4650}
+\definecolor{mist}{HTML}{E7EEE8}
+
+% ---------------------------------------------------------------- styling
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\linespread{1.0}
+\captionsetup{font=small,labelfont={bf,sf,color=leaf},format=plain,skip=5pt}
+\captionsetup[sub]{font=footnotesize,labelfont={bf,sf}}
+\titleformat{\section}{\sffamily\Large\bfseries\color{leaf}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{slate}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{slate}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.3em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.35em}
+\titlespacing*{\subsubsection}{0pt}{0.8em}{0.25em}
+\setlist{itemsep=0.15em,topsep=0.3em,leftmargin=1.3em}
+\sisetup{group-separator={,},group-minimum-digits=4}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{slate}Implementing LEED v5 in Tiny Houses}
+\fancyhead[R]{\sffamily\footnotesize\color{slate}Working paper \textperiodcentered{} December 2026}
+\fancyfoot[C]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{moss}\leaders\hrule height \headrulewidth\hfill}}
+
+\newtcolorbox{keybox}[1][]{enhanced,colback=mist,colframe=leaf,boxrule=0.6pt,
+  arc=2pt,left=7pt,right=7pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,
+  coltitle=white,colbacktitle=leaf,title=#1}
+\newtcolorbox{notebox}[1][]{enhanced,colback=sand,colframe=clay,boxrule=0.5pt,
+  arc=2pt,left=7pt,right=7pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries\small,
+  coltitle=white,colbacktitle=clay,title=#1}
+
+\newcommand{\credit}[1]{\textsf{#1}}            % LEED credit code
+\newcommand{\ft}{\,ft\textsuperscript{2}}
+\newcommand{\msq}{\,m\textsuperscript{2}}
+\newcommand{\photo}[1]{{\scriptsize\color{slate}#1}}
+
+% =====================================================================
+\defbibnote{accessnote}{All web sources were last checked on 4~December~2026.}
+\begin{document}
+
+% ---------------------------------------------------------------- title
+\thispagestyle{empty}
+\begin{tcolorbox}[enhanced,colback=leaf,colframe=leaf,arc=0pt,outer arc=0pt,
+  left=14pt,right=14pt,top=14pt,bottom=14pt,width=\textwidth]
+{\color{white}\sffamily
+{\small\MakeUppercase{Working paper \textperiodcentered{} Green building rating systems}}\par\vspace{6pt}
+{\fontsize{24}{28}\selectfont\bfseries Implementing LEED v5\\[2pt] in Tiny Houses}\par\vspace{8pt}
+{\large Eligibility, credit strategy and lessons from real projects}\par\vspace{10pt}
+{\normalsize Francisco Sanchez Arroyo, Dipl.-Ing.}\par
+{\small December 2026}}
+\end{tcolorbox}
+
+\vspace{0.4em}
+\begin{tcolorbox}[enhanced,colback=sand,colframe=sand,arc=0pt,left=12pt,right=12pt,top=8pt,bottom=8pt]
+\textsf{\textbf{\color{leaf}Abstract.}}\enspace
+LEED v5, ratified by USGBC members in 2025 and open for certification since November 2025,
+reorganises green building certification around three impact areas (decarbonisation, quality of life,
+and ecological conservation and restoration) and introduces new prerequisites on climate resilience,
+human impact, operational carbon and embodied carbon. Tiny houses, dwellings of
+\SI{37}{\metre\squared} (400\ft) or less under the International Residential Code, are often
+presented as an inherently sustainable housing type, yet they sit awkwardly in every LEED rating system.
+This paper examines how LEED v5 can be implemented for tiny houses. We first establish the eligibility
+problem: LEED v5 currently offers no residential or single-family rating system, its Building Design
+and Construction (BD+C) adaptation requires at least 1{,}000\ft{} of gross floor area, and all LEED
+versions exclude buildings designed to move. We then assess each LEED v5 BD+C prerequisite and credit
+for its fit with a very small dwelling, discuss the building-physics paradox of small buildings (low
+energy per occupant, high energy per square metre), and review certified small homes and tiny-house
+communities. We propose three implementation routes---aggregated village projects under LEED v5 BD+C,
+certification of individual homes under LEED v4.1 Residential Single Family designed to v5 criteria,
+and v5-aligned design without certification---and give an indicative scorecard and roadmap for each.
+We conclude that LEED v5's carbon-centred logic suits tiny houses well, but that its floor-area and
+permanence rules, and its reliance on ASHRAE 90.1, require a residential adaptation before single tiny
+houses can be certified directly.
+
+\smallskip
+\textsf{\textbf{\color{leaf}Keywords:}} LEED v5; tiny houses; small dwellings; decarbonisation;
+embodied carbon; green building certification; housing sufficiency.
+\end{tcolorbox}
+
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+Residential floor area per person has grown for decades in most high-income countries, and with it the
+materials, land and energy needed to build and run homes. The median new single-family home completed in
+the United States in 2025 had \num{2142}\ft{} (about \SI{199}{\metre\squared}) of floor area
+\autocite{census2025}. Against this background, the \emph{tiny house movement} argues for the opposite:
+dwellings of a few dozen square metres, often self-built, sometimes on wheels, that reduce both cost and
+environmental footprint \autocite{ford2017}. The idea that smaller homes use fewer resources is not new;
+\textcite{wilson2005} framed house size as a first-order environmental variable two decades ago.
+
+At the same time, green building certification has moved towards carbon. LEED v5, the latest version of
+the U.S.\ Green Building Council's (USGBC) Leadership in Energy and Environmental Design system, organises
+its credits around decarbonisation, quality of life, and ecological conservation and restoration
+\autocite{usgbcv5}. It adds prerequisites that ask every project to assess climate risk, quantify embodied
+carbon and project its operational carbon over 25 years \autocite{usgbc2026bdc}.
+
+It might seem natural that the two movements converge: a tiny house is, on paper, the low-carbon dwelling
+par excellence. In practice, they barely touch. We found no LEED-certified dwelling of 400\ft{} or less
+that could be verified from a primary source; the smallest LEED Platinum homes we could document are
+between roughly 640 and 770\ft{} (\cref{sec:cases}). This paper asks why, and what it would take to
+implement LEED v5 in tiny houses. Its contributions are:
+
+\begin{enumerate}
+  \item A review of the regulatory definitions of tiny houses and of the LEED Minimum Program Requirements
+        (MPRs) that determine whether a tiny house can be certified at all (\cref{sec:background,sec:eligibility}).
+  \item A prerequisite-by-prerequisite and credit-by-credit assessment of LEED v5 BD+C for a very small
+        dwelling (\cref{sec:prereqs,sec:credits}).
+  \item An analysis of the building-physics and metric issues that make small buildings look worse per
+        square metre and better per person (\cref{sec:physics}).
+  \item A review of real certified small homes and tiny-house communities (\cref{sec:cases}), and three
+        implementation routes with an indicative scorecard and roadmap (\cref{sec:routes,sec:roadmap}).
+\end{enumerate}
+
+\begin{notebox}[How to read this paper]
+All facts about LEED v5 are taken from the \emph{LEED v5 Reference Guide for BD+C}, July 2026 edition
+\autocite{usgbc2026bdc}, and from usgbc.org pages (last checked on 4~December~2026), unless another source is
+cited. Where only secondary sources were found, the text says so. Statements marked as \emph{our estimate}
+or \emph{illustrative} are the author's own reasoning, not USGBC positions. A full evidence ledger is kept
+in the repository (\texttt{docs/VERIFICATION.md}).
+\end{notebox}
+
+% =====================================================================
+\section{Background}\label{sec:background}
+
+\subsection{What is a tiny house?}
+
+There is no single definition, but U.S.\ building codes give the most precise one. Appendix~Q of the
+2018 International Residential Code (IRC), renamed Appendix~AQ in the 2021 IRC and Appendix~BB in the
+2024 IRC, defines a tiny house as \enquote{a dwelling that is 400 square feet (37~m\textsuperscript{2})
+or less in floor area excluding lofts} \autocite{icc2021irc,iccthia2023,mndli2025}. The appendix is
+optional: it applies only where a jurisdiction adopts it. It relaxes ceiling heights (6\,ft~8\,in in
+habitable space, 6\,ft~4\,in in bathrooms and kitchens), sets rules for sleeping lofts, ladders and
+alternating-tread stairs, and allows a roof window to serve as a loft's emergency escape
+\autocite{icc2021irc}. In the 2024 IRC, sleeping lofts moved into the main body of the code (Section
+R315), so lofts are now allowed in any dwelling \autocite{mndli2025}.
+
+Two provisions of Appendix~AQ matter directly for LEED. Section AQ106 caps air leakage at
+0.30~CFM50 per square foot of enclosure area and requires whole-house mechanical ventilation for houses
+that tight; it also offers an alternative compliance path in which renewables supply at least 90\,\% of
+the building's energy and of its water-heating energy \autocite{icc2021irc}. These are, in effect,
+performance targets close to those of high-performance green building programmes.
+
+Tiny houses \emph{on wheels} (THOWs) are a different regulatory object. The ICC/THIA guide notes that the
+IRC is \enquote{silent on whether a tiny house is on a foundation or on wheels}; what decides is use
+\autocite{iccthia2023}. A unit on a permanent chassis that exceeds 8\,ft in width, 40\,ft in length or
+320\ft{} falls under HUD's manufactured-home code; smaller units, and park model recreational vehicles
+built to ANSI~A119.5 (which HUD describes as having a maximum size of 400\ft{}, excluding porches) or
+NFPA~1192, are outside it \autocite{hud2018,iccthia2023}. RV standards are intended for temporary or
+seasonal use, not permanent residence. A new standard, ICC/THIA~1215, is being developed to cover small
+residential units and tiny houses for permanent occupancy, both on foundations and on wheels; it had not
+been published at the time of writing \autocite{icc1215}.
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.30\textwidth}
+    \includegraphics[width=\linewidth]{figures/photos/portland_ext.jpg}
+    \caption{Exterior}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.30\textwidth}
+    \includegraphics[width=\linewidth]{figures/photos/portland_int.jpg}
+    \caption{Interior}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.36\textwidth}
+    \includegraphics[width=\linewidth]{figures/photos/chevetogne.jpg}
+    \caption{\enquote{Tiny des collines}, Chevetogne (BE)}\vspace{0.4em}
+    \includegraphics[width=\linewidth]{figures/photos/diogene.jpg}
+    \caption{Diogene, Vitra Campus (DE)}
+  \end{subfigure}
+  \caption{The tiny-house spectrum. (a,b) A self-built tiny house on wheels in Portland, Oregon: gable
+  roof, sleeping loft and a single main room combining kitchen and living space. (c) Two tiny houses
+  shown at a light-habitat festival in Belgium. (d) Renzo Piano Building Workshop's 7.5\msq{}
+  \emph{Diogene} for Vitra, with solar panels, rainwater reuse and a composting toilet
+  \autocite{diogene}. \photo{Photos: (a,b) Tammy/RowdyKittens, CC~BY~2.0; (c) Trougnouf (Benoit
+  Brummer), CC~BY~4.0; (d) Bea Phi, CC~BY-SA~4.0; all via Wikimedia Commons. Full credits in
+  \cref{app:credits}.}}
+  \label{fig:spectrum}
+\end{figure}
+
+\subsection{LEED v5 in brief}
+
+LEED v5 was developed through two public comment periods in 2024, ratified by USGBC members in early
+2025 and launched for registration on 28~April~2025 \autocite{usgbc2024exploring,archrecord2025,cagbc2026}.
+Certification opened in November 2025. USGBC states that v5 is currently available for Building Design
+and Construction (BD+C), Interior Design and Construction (ID+C) and Operations and Maintenance (O+M);
+a version for cities has been ratified but is not yet open \autocite{usgbcv5}. USGBC intends to revise
+LEED every five years, with the next version planned for 2030 \autocite{usgbc2024exploring}.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      xbar, bar width=8pt, width=0.72\textwidth, height=5.4cm,
+      xmin=0, xmax=38, xlabel={\small Available points (New Construction, 110 total)},
+      symbolic y coords={PR,EQ,MR,EA,WE,SS,LT,IP},
+      ytick=data, yticklabels={
+        {Project Priorities},{Indoor Env.\ Quality},{Materials \& Resources},{Energy \& Atmosphere},
+        {Water Efficiency},{Sustainable Sites},{Location \& Transportation},{Integrative Process}},
+      yticklabel style={font=\small\sffamily}, xticklabel style={font=\small},
+      nodes near coords, nodes near coords style={font=\small\sffamily,color=slate},
+      axis line style={slate}, tick style={slate}, xmajorgrids, grid style={mist},
+      enlarge y limits=0.08, every axis plot/.append style={fill=moss,draw=leaf}]
+      \addplot coordinates {(10,PR) (13,EQ) (18,MR) (33,EA) (9,WE) (11,SS) (15,LT) (1,IP)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Points available per credit category in LEED v5 BD+C: New Construction. Energy and
+  Atmosphere carries 30\,\% of all points; Innovation and Regional Priority are folded into
+  \emph{Project Priorities}. Data from the July 2026 Reference Guide \autocite{usgbc2026bdc}.}
+  \label{fig:points}
+\end{figure}
+
+Compared with v4.1, the structure of v5 BD+C has three features that matter for small buildings.
+First, the integrative-process category now carries four prerequisites (climate resilience, human
+impact, carbon assessment and, for Core and Shell, tenant guidelines). Second, energy credits reward
+electrification, peak-load reduction and grid interaction in addition to efficiency. Third, Platinum
+certification requires specific minimum performance: for New Construction, all 5 points in
+\credit{EAc1}~Electrification, at least 8 points in \credit{EAc3}~Enhanced Energy Efficiency, 100\,\% of
+site energy from renewable sources in \credit{EAc4}, and a 20\,\% embodied-carbon reduction in
+\credit{MRc2} \autocite{usgbc2026bdc}. \Cref{fig:points} shows the distribution of the 110 points.
+Certification levels are 40--49 points (Certified), 50--59 (Silver), 60--79 (Gold) and 80 or more
+(Platinum); USGBC states these thresholds explicitly for v5 O+M and for v4/v4.1, and secondary sources
+report the same values for v5 BD+C \autocite{usgbc2025recert,usgbccerthomes}.
+
+Secondary sources report that about half of LEED v5 points are tied to decarbonisation
+\autocite{archrecord2025}; we could not find this share stated in a USGBC primary document. Our own count
+of the impact-area tags in the BD+C New Construction scorecard gives 73 of 110 points tagged to
+decarbonisation, but because credits can carry several tags this is not a share of the total.
+
+\subsection{Small homes in earlier LEED residential systems}
+
+USGBC has long recognised that house size drives impact. The 2008 \emph{LEED for Homes} rating system
+included a \emph{Home Size Adjustment} that shifted the point thresholds of every certification level
+according to floor area and bedroom count \autocite{usgbc2008homes}. The adjustment, bounded between
+$-10$ and $+10$ points, was
+\begin{equation}
+  \Delta_{\text{threshold}} = 18 \,\frac{\log\left(A_{\text{actual}}/A_{\text{neutral}}\right)}{\log 2},
+  \label{eq:hsa}
+\end{equation}
+with a neutral size of 900\ft{} for homes with one bedroom or fewer, 1{,}400\ft{} for two bedrooms and
+1{,}900\ft{} for three. A one-bedroom home of 610\ft{} or less had all thresholds lowered by the full
+10 points (\cref{fig:hsa}). A 400\ft{} tiny house would therefore have needed only 35 rather than 45
+points for Certified in that system.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.74\textwidth, height=4.9cm, xmin=200, xmax=1600, ymin=-12, ymax=12,
+      xlabel={\small Floor area of a one-bedroom home (ft\textsuperscript{2})},
+      ylabel={\small Threshold shift (points)}, ytick={-10,-5,0,5,10},
+      xticklabel style={font=\small,/pgf/number format/1000 sep={{,}}}, yticklabel style={font=\small},
+      grid=major, grid style={mist}, axis line style={slate},
+      legend style={font=\footnotesize,draw=none,fill=white,at={(0.98,0.04)},anchor=south east}]
+      \addplot[domain=200:1600,samples=200,very thick,leaf]
+        {max(-10,min(10,18*ln(x/900)/ln(2)))};
+      \addlegendentry{LEED for Homes 2008 adjustment, Eq.~\eqref{eq:hsa}}
+      \fill[clay,opacity=0.12] (axis cs:200,-12) rectangle (axis cs:400,12);
+      \node[font=\footnotesize\sffamily,clay,align=center] at (axis cs:300,6) {IRC\\tiny\\house};
+      \draw[dashed,slate] (axis cs:900,-12) -- (axis cs:900,12);
+      \node[font=\footnotesize\sffamily,slate,anchor=east] at (axis cs:890,7) {neutral size 900\,ft$^2$};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Home Size Adjustment of LEED for Homes (2008) for a home with one bedroom or fewer. Every
+  tiny house up to 400\ft{} receives the maximum reduction of 10 points on each certification threshold.
+  Formula and neutral sizes from \textcite{usgbc2008homes}; plot by the author.}
+  \label{fig:hsa}
+\end{figure}
+
+LEED v4 Homes moved the size effect into the energy credit, through a \enquote{Home Size Adjuster} that
+compares the home with an ENERGY STAR reference home of 1{,}000\ft{} for one bedroom
+\autocite{usgbc2013homes}; according to the LEEDuser guidance, one point is gained for each 4\,\% of floor
+area below the reference size. LEED v4.1 Residential Single Family evaluates energy against a
+\enquote{LEED Energy Budget} derived from a reference home indexed to bedroom count, so a small home gains
+mainly because its absolute consumption is compared with a budget sized for a larger reference
+\autocite{usgbc2020sf}. LEED v5 BD+C contains no home-size mechanism, because it was not written for
+single dwellings.
+
+% =====================================================================
+\section{The eligibility problem}\label{sec:eligibility}
+
+Before any credit can be pursued, a project must meet the LEED Minimum Program Requirements
+\autocite{usgbcmpr}. Three of them, together with the scope of v5, decide whether a tiny house can be
+certified under LEED v5 at all.
+
+\paragraph{No residential v5 rating system.} USGBC lists v5 only for BD+C, ID+C, O+M and Cities. Its
+residential page sends single-family and multifamily users to LEED v4.1 Residential \autocite{usgbcv5,
+usgbcresidential}. LEED v4 Homes and LEED v4.1 Residential Single Family, both of which cover detached
+single-family homes, remain open for registration; a Canadian Green Building Council update of May 2026
+reports no registration deadline for them, while v4/v4.1 BD+C, ID+C and O+M registration closes on
+30~June~2027 \autocite{usgbcdeadlines,cagbc2026}. USGBC's help centre reportedly limits the optional use of
+v5 BD+C to multifamily buildings of four or more above-grade floors; we could only read this statement
+in a search-engine copy, and recommend confirming it with GBCI.
+
+\paragraph{MPR 1: permanent location.} \enquote{All LEED projects must be constructed and operated on a
+permanent location on existing land. No project that is designed to move at any point in its lifetime may
+pursue LEED certification} \autocite{usgbcmpr}. The Homes reference guide adds that movable buildings,
+including mobile homes, are not eligible, while prefabricated or modular buildings may be certified once
+permanently installed \autocite{usgbc2013homes}. In our reading, a tiny house on wheels that is designed
+to be moved cannot be certified under any LEED version; a THOW that is permanently installed on a
+foundation, with its wheels removed, could be.
+
+\paragraph{MPR 3: minimum size.} BD+C and O+M projects must include at least 1{,}000\ft{}
+(\SI{93}{\metre\squared}) of gross floor area; ID+C projects need 250\ft{} (\SI{22}{\metre\squared})
+\autocite{usgbcmpr}. LEED residential systems set no area minimum, but the project must be a dwelling
+unit under the applicable codes, with permanent provisions for living, sleeping, eating, cooking and
+sanitation \autocite{usgbccerthomes}. A single 400\ft{} tiny house is therefore 60\,\% below the BD+C
+threshold.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      node distance=6mm and 8mm,
+      q/.style={draw=leaf,fill=mist,rounded corners=2pt,align=center,font=\footnotesize\sffamily,
+                text width=30mm,minimum height=12mm},
+      r/.style={draw=clay,fill=sand,rounded corners=2pt,align=center,font=\footnotesize\sffamily,
+                text width=30mm,minimum height=12mm},
+      g/.style={draw=leaf,fill=moss!45,rounded corners=2pt,align=center,font=\footnotesize\sffamily\bfseries,
+                text width=30mm,minimum height=12mm},
+      a/.style={-{Stealth[length=2mm]},slate,thick},
+      lab/.style={font=\scriptsize\sffamily,slate}]
+    \node[q] (q1) {Designed to move during its lifetime?};
+    \node[q, right=12mm of q1] (q2) {Part of a group of dwellings totalling $\geq$1{,}000\,ft$^2$ under one owner and boundary?};
+    \node[q, right=12mm of q2] (q3) {A code-compliant dwelling unit on a permanent foundation?};
+    \node[r, below=9mm of q1] (r1) {Not eligible for LEED (MPR~1). Use v5 criteria as a design guide only};
+    \node[g, below=9mm of q2] (g1) {Route A: aggregated village project, LEED v5 BD+C (confirm with GBCI)};
+    \node[g, below=9mm of q3] (g2) {Route B: LEED v4.1 Residential Single Family, designed to v5 criteria};
+    \node[r, right=12mm of g2] (r2) {Route C: v5-aligned design and verification without certification};
+    \draw[a] (q1) -- node[lab,left]{yes} (r1);
+    \draw[a] (q1) -- node[lab,above]{no} (q2);
+    \draw[a] (q2) -- node[lab,left]{yes} (g1);
+    \draw[a] (q2) -- node[lab,above]{no} (q3);
+    \draw[a] (q3) -- node[lab,left]{yes} (g2);
+    \draw[a] (q3.east) -| node[lab,above,pos=0.25]{no} (r2.north);
+  \end{tikzpicture}
+  \caption{Decision tree for choosing a LEED route for a tiny house, as proposed in this paper. Route A
+  depends on GBCI accepting a multi-building residential boundary under BD+C; this has not been
+  confirmed (\cref{sec:routes}).}
+  \label{fig:decision}
+\end{figure}
+
+\begin{keybox}[Key finding 1]
+A single tiny house cannot today be certified directly under LEED v5. It fails the BD+C size threshold
+by a wide margin, and the residential path remains on LEED v4/v4.1. A THOW designed to move is excluded
+from LEED altogether. Implementation therefore means either aggregating homes into a larger project,
+certifying under v4.1 while designing to v5, or applying v5 as a voluntary framework (\cref{fig:decision}).
+\end{keybox}
+
+% =====================================================================
+\section{Prerequisites under a tiny-house lens}\label{sec:prereqs}
+
+LEED v5 BD+C New Construction has sixteen prerequisites (\cref{tab:prereqs}). For a tiny house or a
+village of tiny houses, most are achievable; several are disproportionately burdensome; and a few rely
+on ASHRAE~90.1, a standard written for commercial and high-rise residential buildings. In our reading,
+low-rise residential buildings fall outside the scope of ASHRAE~90.1, which makes \credit{EAp2} and the
+90.1-based energy credits an awkward fit for single-family dwellings; this is the author's inference and
+should be checked against the scope clause of the standard.
+
+\begin{table}[t]
+  \centering\small
+  \caption{LEED v5 BD+C New Construction prerequisites \autocite{usgbc2026bdc} and their fit with a tiny
+  house. Fit ratings are the author's assessment.}
+  \label{tab:prereqs}
+  \begin{tabularx}{\textwidth}{@{}L{4.6cm}Y c@{}}
+    \toprule
+    \textbf{Prerequisite} & \textbf{What it requires (summary) and tiny-house implications} & \textbf{Fit} \\
+    \midrule
+    IPp1 Climate Resilience Assessment & Assess at least two priority hazards under an IPCC scenario and the
+      projected service life. Light, elevated or wheeled structures are exposed to wind, flood and wildfire;
+      the assessment is valuable and can be shared across a village. & High \\
+    IPp2 Human Impact Assessment & Demographics, infrastructure, health and occupant experience. Directly
+      relevant to tiny-house villages used for affordable or transitional housing. & High \\
+    IPp3 Carbon Assessment & USGBC generates a 25-year projection from EAp1, EAp5 and MRp2 data. Low
+      absolute effort once inputs exist. & High \\
+    SSp1 Minimize Site Disturbance & Small footprints, screw piles or skids make this easy. & High \\
+    WEp1 / WEp2 Water metering; minimum efficiency & A whole-home meter and efficient fixtures; compost
+      toilets reduce demand further. & High \\
+    EAp1 Operational Carbon Projection and Decarbonization Plan & Site energy estimate submitted to USGBC;
+      Path~1 is satisfied by earning 4--5 points in EAc1 Electrification, which an all-electric tiny
+      house does by design. & High \\
+    EAp2 Minimum Energy Efficiency & ASHRAE 90.1-2019 (with addendum cr) or 90.1-2022. Poor fit for
+      a detached dwelling; a residential equivalent (e.g.\ IECC or RESNET-based) would be needed. & Low \\
+    EAp3 Fundamental Commissioning & Provider with two comparable projects, named by end of design
+      development. Fixed cost spread over very little floor area; feasible at village scale. & Medium \\
+    EAp4 Energy Metering and Reporting & Monthly data reported for 5 years. Cheap smart meters make this
+      easy; tiny-house owners often monitor energy closely. & High \\
+    EAp5 Fundamental Refrigerant Management & Inventory, no HCFCs, alternatives for GWP\,$>$\,700. Mini-split
+      and CO$_2$ heat pumps simplify compliance. & High \\
+    MRp1 Planning for Zero Waste Operations & Waste storage and collection plan; space is the constraint. & Medium \\
+    MRp2 Quantify and Assess Embodied Carbon & A1--A3 GWP of structure, enclosure and hardscape. Small
+      bills of materials make this quick; trailer steel must be counted. & High \\
+    EQp1--EQp3 Construction management; fundamental air quality; no smoking/idling & Achievable, but
+      ventilation design must be careful in very small, airtight volumes. & Medium \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Three prerequisites deserve comment. \credit{IPp1}~Climate Resilience Assessment asks for at least two
+priority hazards to be evaluated against a stated IPCC scenario and the projected service life
+\autocite{usgbc2026bdc}. Tiny houses are light structures, frequently sited in rural or peri-urban land,
+and THOWs in particular are vulnerable to high wind; the prerequisite pushes designers to address
+anchorage, elevation and fire exposure explicitly. \credit{EAp1} asks for an early site-energy estimate,
+from which USGBC generates a 25-year business-as-usual carbon projection; the project then either earns
+4--5 points of \credit{EAc1}~Electrification (Path~1) or writes a short decarbonisation plan (Path~2)
+\autocite{usgbc2026bdc}. A tiny house that uses a heat pump for space and water heating and an induction
+hob satisfies Path~1 by design. Finally, \credit{MRp2} requires a cradle-to-gate (A1--A3) global warming
+potential calculation for structure, enclosure and hardscape. Here tiny houses have an advantage: the
+bill of materials is short, and the exercise reveals the weight of items that are easy to overlook, such
+as the steel trailer chassis of a THOW.
+
+% =====================================================================
+\section{Credit-by-credit analysis}\label{sec:credits}
+
+\Cref{tab:credits} summarises the main LEED v5 BD+C credits, their maximum points for New Construction,
+and our assessment of how readily a well-designed tiny house or tiny-house village can earn them. The
+following subsections discuss the categories in which tiny houses have a structural advantage or
+disadvantage.
+
+\begin{table}[t]
+  \centering\small
+  \caption{Selected LEED v5 BD+C credits (New Construction points from \textcite{usgbc2026bdc}) and
+  their achievability for tiny houses. Ratings and comments are the author's assessment.}
+  \label{tab:credits}
+  \begin{tabularx}{\textwidth}{@{}L{4.9cm}c Y c@{}}
+    \toprule
+    \textbf{Credit} & \textbf{Pts} & \textbf{Tiny-house comment} & \textbf{Ease} \\
+    \midrule
+    EAc1 Electrification & 1--5 & Heat pump (COP $\geq$ 1.8 weighted), heat-pump water heater, induction. & High \\
+    EAc2 Reduce Peak Thermal Loads & 1--5 & Residential path: balanced ventilation and blower-door test; small volumes make ACH targets hard. & Medium \\
+    EAc3 Enhanced Energy Efficiency & 1--10 & 90.1-based; small absolute loads, but per-area metrics penalise. & Medium \\
+    EAc4 Renewable Energy & 1--5 & Tier~1 capacity of 1--2\,W/ft$^2$ is under 1\,kW for 400\ft; 100\,\% is realistic. & High \\
+    EAc5 Enhanced Commissioning & 1--4 & Disproportionate cost per home unless done for a village. & Low \\
+    EAc6 Grid Interactive & 1--2 & Battery, load control and power resilience are common in off-grid designs. & High \\
+    EAc7 Enhanced Refrigerant Mgmt. & 1--2 & Natural refrigerants (CO$_2$, R290) in small heat pumps. & Medium \\
+    MRc1 Building and Materials Reuse & 1--3 & Reclaimed timber, windows and fixtures are common. & Medium \\
+    MRc2 Reduce Embodied Carbon & 1--6 & Timber frame, wood-fibre insulation; trailer steel is a hotspot. & High \\
+    MRc3 Low-Emitting Materials & 2 & Feasible; matters more in small volumes. & High \\
+    MRc4 Building Product Selection & 5 & Short bill of materials, but few products have EPDs. & Medium \\
+    WEc1 Water Metering and Leak Detection & 1 & Simple. & High \\
+    WEc2 Enhanced Water Efficiency & 1--8 & Low-flow fixtures, composting toilets, rainwater. & High \\
+    EQc1 Enhanced Air Quality & 1 & Continuous balanced ventilation with filtration. & Medium \\
+    EQc2 Occupant Experience & 7 & Daylight and views are good; acoustics and thermal comfort harder. & Medium \\
+    EQc4 Resilient Spaces & 2 & Off-grid capability provides passive survivability. & High \\
+    SSc4 Enhanced Resilient Site Design & 2 & Depends on site; elevated structures help in flood zones. & Medium \\
+    LT category & 15 & Rural sites score poorly; infill villages score well. & Varies \\
+    PRc1 Project Priorities & 1--9 & Innovation, pilot and regional credits. & Medium \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Energy and Atmosphere}
+
+Energy and Atmosphere is the largest category (33 of 110 points for New Construction) and, together with
+the Platinum minimums, decides the outcome.
+
+\textbf{Electrification (\credit{EAc1}, 1--5).} Option~1 awards 5 points to projects with no on-site
+combustion other than emergency systems, provided the combined weighted efficiency of space and water
+heating is at least 1.8 COP \autocite{usgbc2026bdc}. Many tiny houses still use propane for cooking,
+water heating or a small heater, because it is cheap and works off-grid. Replacing it with a ductless
+heat pump, a heat-pump or CO$_2$ water heater and an induction hob earns all 5 points and satisfies
+\credit{EAp1} Path~1. THIMBY, an 18.5\msq{} tiny house studied by \textcite{siegner2021}, shows that this
+is practical: it combines a 2.2\,kW photovoltaic array, a 6.4\,kWh battery, a CO$_2$ heat-pump water
+heater and an energy recovery ventilator.
+
+\textbf{Reduce Peak Thermal Loads (\credit{EAc2}, 1--5).} The credit has a residential pathway that
+combines balanced ventilation with blower-door testing to ANSI/RESNET/ICC~380 \autocite{usgbc2026bdc}.
+For buildings under 5{,}000\ft{}, the new-construction cap is 1~air change per hour at 50~Pa, and each
+dwelling unit in the residential pathway may reach at most 1.5 times that threshold. Because air changes
+per hour divide leakage by a very small volume, an ACH-based target is harder to meet in a tiny house
+than the IRC Appendix~AQ target expressed per unit of enclosure area. Zero Cottage, a LEED Platinum
+micro-home in San Francisco, measured 0.43~ACH50 \autocite{zerocottagephius}, showing that the target is
+reachable with Passive House detailing.
+
+\textbf{Enhanced Energy Efficiency (\credit{EAc3}, 1--10).} The prescriptive path relies on ASHRAE~90.1
+Section~11 credits and plug-load measures; the performance path uses energy simulation. For a tiny house
+the absolute savings are small, and any metric normalised by floor area tends to look unfavourable
+(\cref{sec:physics}). Platinum requires at least 8 of the 10 points.
+
+\textbf{Renewable Energy (\credit{EAc4}, 1--5).} This is where tiny houses shine. Tier~1 on-site
+generation earns 1 point for an installed capacity of $A \times 1$\,W/ft$^2$ and 2 points for
+$A \times 2$\,W/ft$^2$, where $A$ is the gross floor area; alternatively, 5, 10, 20 and 35\,\% of annual
+site energy earn 1--4 points, and 100\,\% from Tier~1 and/or Tier~2 sources earns 5 points
+\autocite{usgbc2026bdc}. For a 400\ft{} tiny house, the capacity route requires only 400--800\,W. Our
+illustrative calculation in \cref{fig:pv} shows that a roof-mounted array of about 2\,kW, which fits on
+most tiny-house roofs, can cover 100\,\% of annual site energy, meeting the Platinum requirement.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.78\textwidth, height=5.3cm, xmin=100, xmax=2400, ymin=0, ymax=9,
+      xlabel={\small Gross floor area (ft\textsuperscript{2})},
+      ylabel={\small PV capacity (kW)},
+      xticklabel style={font=\small,/pgf/number format/1000 sep={{,}}}, yticklabel style={font=\small},
+      grid=major, grid style={mist}, axis line style={slate},
+      legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1,
+                    at={(0.02,0.98)},anchor=north west,cells={anchor=west}}]
+      \addplot[domain=100:2400,samples=2,thick,moss,dashed] {x*1/1000};
+      \addlegendentry{EAc4 Tier 1, 1 point ($A\times1$\,W/ft$^2$)}
+      \addplot[domain=100:2400,samples=2,thick,leaf] {x*2/1000};
+      \addlegendentry{EAc4 Tier 1, 2 points ($A\times2$\,W/ft$^2$)}
+      \addplot[domain=100:2400,samples=100,very thick,clay] {(700+4.5*x)/1300};
+      \addlegendentry{Illustrative capacity for 100\,\% of site energy}
+      \fill[clay,opacity=0.10] (axis cs:100,0) rectangle (axis cs:400,9);
+      \node[font=\footnotesize\sffamily,clay] at (axis cs:250,7.6) {tiny};
+      \addplot[only marks,mark=*,mark size=2.4pt,slate] coordinates {(199,2.2)};
+      \node[font=\scriptsize\sffamily,slate,anchor=west] at (axis cs:230,2.45) {THIMBY (measured system)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Renewable-energy capacity in LEED v5 \credit{EAc4} versus floor area. The two straight lines are
+  the Tier~1 capacity thresholds \autocite{usgbc2026bdc}. The curved line is an \emph{illustrative
+  estimate} by the author, assuming site energy of $700 + 4.5A$\,kWh/yr (a fixed appliance base plus a
+  per-area load, loosely calibrated to THIMBY's measured 1{,}343\,kWh/yr) and a specific PV yield of
+  1{,}300\,kWh/kWp; it is not a design value. THIMBY data from \textcite{siegner2021}.}
+  \label{fig:pv}
+\end{figure}
+
+\textbf{Grid Interactive (\credit{EAc6}, 1--2) and Resilient Spaces (\credit{EQc4}, 2).} Batteries,
+controllable loads and the ability to keep critical loads running during an outage are standard
+features of off-grid-capable tiny houses. They translate directly into grid-interaction and resilience
+points, and they strengthen the response to the \credit{IPp1} climate-risk assessment.
+
+\subsection{Materials and Resources}
+
+Materials and Resources offers 18 points. \credit{MRc2}~Reduce Embodied Carbon (1--6) can be earned
+through a whole-building life-cycle assessment, an analysis of environmental product declarations (EPDs)
+or tracking of construction emissions, and Platinum requires a 20\,\% reduction \autocite{usgbc2026bdc}.
+The evidence on tiny-house embodied carbon is mixed. Tiny houses use less material in absolute terms, but
+a higher share of it goes into envelope, services and, for THOWs, the steel chassis. A life-cycle
+assessment of an approximately 18\msq{} tiny house in the United Arab Emirates found that operation
+accounted for about 78\,\% of total impact over 50 years, even in a small dwelling \autocite{sabobeh2024}.
+The design levers are well known: timber frames, bio-based insulation (wood fibre, cellulose, straw,
+hemp), reclaimed materials (rewarded in \credit{MRc1}) and avoiding over-specified steel.
+
+\subsection{Water, sites and location}
+
+Water credits are among the easiest. \credit{WEp1} and \credit{WEc1} require metering; the residential
+option of \credit{WEc1} requires a permanent meter for each dwelling unit \autocite{usgbc2026bdc}.
+Composting toilets, low-flow fixtures and rainwater harvesting are common in tiny houses, and THIMBY was
+designed to reduce water use by 82\,\% compared with Californian residential averages
+\autocite{siegner2021}. Location and Transportation (15 points) behaves differently: many tiny houses are
+placed on rural land, far from transit and services, and will score poorly; infill villages such as
+Rosie's Village in Seattle or Tiny Homes Detroit (\cref{fig:villages}) can score well. Sustainable Sites
+credits reward the small footprint and light foundations of tiny houses.
+
+\subsection{Indoor Environmental Quality}
+
+Small volumes make indoor air quality more sensitive: a gas hob, a single occupant's CO$_2$ or a
+freshly varnished surface affects a 30\msq{} room far more than a 200\msq{} house. Electrification
+(\credit{EAc1}), balanced ventilation with heat recovery (\credit{EAc2}), low-emitting materials
+(\credit{MRc3}) and air-quality monitoring (\credit{EQc5}) therefore reinforce each other. Daylight and
+views (part of \credit{EQc2}~Occupant Experience) are usually excellent, because windows are large
+relative to floor area. Thermal comfort is harder: a large glazed area and a low thermal mass make tiny
+houses prone to overheating, which reinforces the case for external shading and night ventilation.
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figures/photos/doe_sd2017.jpg}
+    \caption{Tiny house on a triple-axle trailer, U.S.\ DOE Solar Decathlon 2017, Denver}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figures/photos/solar_thow.jpg}
+    \caption{Tiny house built from local materials with a ground-mounted PV panel}
+  \end{subfigure}
+  \caption{Energy-autonomous tiny houses on wheels. Both illustrate the systems that earn points in
+  \credit{EAc1}, \credit{EAc4} and \credit{EAc6}; under MPR~1 neither could be certified while designed to
+  move. \photo{Photos: (a) Cody Williams and Garrett Bourcier, U.S.\ DOE Solar Decathlon, public domain;
+  (b) AcornToOak, CC~BY-SA~4.0; via Wikimedia Commons.}}
+  \label{fig:solar}
+\end{figure}
+
+% =====================================================================
+\section{The small-building paradox}\label{sec:physics}
+
+Rating systems usually express energy and carbon per unit of floor area. For tiny houses this choice of
+denominator flips the conclusion.
+
+\textbf{Geometry.} A small building has more envelope per unit of floor area. For a simple single-storey
+box with a square plan of area $A$ and storey height $h$, the ratio of envelope area (floor, roof and
+walls) to floor area is
+\begin{equation}
+  \frac{A_{\text{env}}}{A} = 2 + \frac{4h}{\sqrt{A}} .
+  \label{eq:sv}
+\end{equation}
+With $h = 2.7$\,m, the ratio is about 3.8 for a 37\msq{} tiny house and 2.8 for a 200\msq{} home
+(\cref{fig:sv}). Heat losses per square metre are therefore roughly a third higher at equal insulation,
+before accounting for the thermal bridges of a trailer or of loft dormers. This is an idealised
+geometric calculation by the author; it ignores lofts, which add floor area at little envelope cost.
+\textcite{siegner2021} also note that tiny houses have high surface-to-volume ratios, which leads to faster
+temperature swings.
+
+\textbf{Internal gains.} Energy-modelling tools usually assume internal gains per square metre. For
+Passive House modelling, \textcite{clarke2015} show that the fixed default of 2.1\,W/m$^2$ understates
+the gains of small dwellings, because occupants and appliances do not shrink with floor area. They
+propose gains of $86\,A^{-0.75}$\,W/m$^2$, about 4.5\,W/m$^2$ for a 45\msq{} house; with size-adjusted
+gains, the modelled heating demand of small houses was close to that of larger ones.
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\linewidth, height=5.4cm, xmin=10, xmax=250, ymin=2, ymax=5.5,
+        xlabel={\small Floor area $A$ (m$^2$)}, ylabel={\small $A_{\text{env}}/A$},
+        xticklabel style={font=\small}, yticklabel style={font=\small},
+        grid=major, grid style={mist}, axis line style={slate}]
+        \fill[clay,opacity=0.10] (axis cs:10,2) rectangle (axis cs:37,5.5);
+        \addplot[domain=10:250,samples=150,very thick,leaf] {2+4*2.7/sqrt(x)};
+        \addplot[only marks,mark=*,mark size=2pt,clay] coordinates {(37,3.776) (199,2.766)};
+        \node[font=\scriptsize\sffamily,clay,anchor=south west] at (axis cs:40,3.8) {37\,m$^2$: 3.8};
+        \node[font=\scriptsize\sffamily,clay,anchor=south] at (axis cs:199,2.85) {199\,m$^2$: 2.8};
+      \end{axis}
+    \end{tikzpicture}
+    \caption{Envelope-to-floor ratio, Eq.~\eqref{eq:sv}, $h=2.7$\,m (author's calculation).}
+    \label{fig:sv}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        ybar, bar width=13pt, width=\linewidth, height=5.4cm, ymin=0, ymax=850,
+        symbolic x coords={Tiny homes,Detached,Apartments}, xtick=data,
+        xticklabel style={font=\small\sffamily}, yticklabel style={font=\small},
+        ylabel={\small kgCO$_2$e per person per year},
+        nodes near coords, nodes near coords style={font=\scriptsize\sffamily},
+        axis line style={slate}, ymajorgrids, grid style={mist}, enlarge x limits=0.25]
+        \addplot[fill=moss,draw=leaf] coordinates {(Tiny homes,214) (Detached,723) (Apartments,729)};
+      \end{axis}
+    \end{tikzpicture}
+    \caption{Carbon footprint per person in Finland \autocite{kuittinen2023}.}
+    \label{fig:kuittinen}
+  \end{subfigure}
+  \caption{The small-building paradox. Per square metre, tiny houses have more envelope and, in the
+  Finnish study, 170--450\,kWh/m$^2$a of energy use; per person, their carbon footprint is less than a
+  third of that of detached houses or apartments.}
+  \label{fig:paradox}
+\end{figure}
+
+\textbf{Per area versus per person.} The clearest empirical demonstration comes from Finland.
+\textcite{kuittinen2023} studied two tiny homes of 14 and 18\msq{} (plus lofts) and found an energy use of
+170--450\,kWh/m$^2$ per year, far above the reference buildings, but a carbon footprint of
+214\,kgCO$_2$e per person per year, against 723 for detached houses and 729 for apartment blocks
+(\cref{fig:kuittinen}). Energy per person was about 60\,\% of the reference buildings, and land use per
+person was 77\msq{}, between apartments (55\msq{}) and detached houses (370\msq{}). The authors note that
+Finnish energy rules do not cover very small buildings. In California, THIMBY used on average
+1{,}343\,kWh per year over three years, 88\,\% less site energy and 96\,\% less carbon than a
+2{,}100\ft{} home built to the minimum 2016 Title~24 code \autocite{siegner2021}. In Australia,
+\textcite{crawford2020} estimated about 70\,\% lower lifetime emissions per person for tiny houses than
+for a typical house. Behavioural evidence points the same way: in a survey of 80 people who had
+downsized into tiny houses, \textcite{saxton2019} found that average ecological footprints fell from
+7.0 to 3.9 global hectares.
+
+\begin{keybox}[Key finding 2]
+LEED v5 measures energy efficiency mainly relative to a baseline building of the same size, through
+ASHRAE~90.1 or energy simulation, and so it cannot see the main environmental benefit of a tiny house:
+sufficiency, i.e.\ less floor area per person. A residential adaptation of v5 should restore an explicit
+size mechanism, as LEED for Homes did in 2008, or report energy and carbon per occupant alongside the
+per-area metrics.
+\end{keybox}
+
+% =====================================================================
+\section{Real projects}\label{sec:cases}
+
+\subsection{Certified small homes}
+
+\Cref{tab:certified} lists the smallest certified homes we could document. None of them is a tiny house in
+the IRC sense; the smallest LEED Platinum homes are roughly twice that size. They nonetheless show that
+the highest LEED tiers are reachable at small scale, and that LEED is often combined with Passive House or
+net-zero certification.
+
+\begin{table}[t]
+  \centering\small
+  \caption{Certified small homes and tiny houses. Floor areas as reported by the cited sources; where
+  sources disagree, the range is given.}
+  \label{tab:certified}
+  \begin{tabularx}{\textwidth}{@{}L{3.3cm}L{2.7cm}L{2.0cm}Y@{}}
+    \toprule
+    \textbf{Project} & \textbf{Location, year} & \textbf{Size} & \textbf{Certification and notes} \\
+    \midrule
+    Zero Cottage \autocite{zerocottage,zerocottagephius} & San Francisco, CA, 2013 & 712\,ft$^2$ living over 430\,ft$^2$ workshop
+      & LEED for Homes Platinum, PHIUS+ 2012, GreenPoint Rated, ILFI Net Zero; 0.43~ACH50; PV about
+      3{,}876\,kWh/yr against about 3{,}012\,kWh/yr demand. \\
+    BrightBuilt Barn \autocite{brightbuilt} & Rockport, ME, 2008 & 640--756\,ft$^2$ (sources vary)
+      & LEED Platinum; net-zero energy; prefabricated with Bensonwood. \\
+    New Norris House \autocite{norris2012} & Norris, TN, 2012 & 768\,ft$^2$ & LEED for Homes Platinum;
+      University of Tennessee design-build project. \\
+    Guest house \autocite{gbashenandoah} & Shenandoah Valley, VA, c.\,2009 & about 600\,ft$^2$ &
+      LEED for Homes Gold; HERS~65. \\
+    Temple University tiny house \autocite{templetiny} & Philadelphia, PA, 2019 & 160--175\,ft$^2$ &
+      Living Building Challenge Petal certification (not LEED); 1.9\,kW PV with salt-water batteries;
+      composting toilet. \\
+    THIMBY \autocite{siegner2021} & Berkeley, CA & 18.5\,m$^2$ (199\,ft$^2$) & Not certified; three years
+      of measured data: 1{,}343\,kWh/yr. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+We also looked for LEED-certified dwellings of 400\ft{} or less. Online listings mention a
+\enquote{LEED Platinum} tiny house of 198\ft{} and LEED-certified student tiny houses, but we could not
+confirm them in a primary source. If such projects exist, they were most likely certified under LEED for
+Homes before 2013, when the Home Size Adjustment strongly favoured small homes (\cref{fig:hsa}).
+
+\subsection{Tiny-house communities}
+
+Tiny-house villages are the most promising candidates for LEED v5, because they aggregate floor area,
+share infrastructure and can be planned and commissioned as one project. Several are well documented:
+
+\begin{itemize}
+  \item \textbf{Quixote Village}, Olympia, Washington, opened in December 2013 with 30 cottages of about
+        144\ft{} each and a shared community building; in 2022 it added a 66\,kW solar array
+        \autocite{quixote}.
+  \item \textbf{Dignity Village}, Portland, Oregon, began in 2000 and moved to city land near the airport in
+        2001; it is designated a transitional housing campground for about 60 people and now runs on solar
+        power \autocite{dignity}.
+  \item \textbf{Community First! Village}, Austin, Texas, opened in 2015 with homes of 200--400\ft{}, with
+        expansions planned towards about 1{,}900 homes \autocite{communityfirst}.
+  \item \textbf{Rosie's Village} (Seattle) and \textbf{Tiny Homes Detroit} (Cass Community Social
+        Services) illustrate the two physical archetypes: rows of small cabins on an urban infill lot, and
+        detached tiny houses on permanent foundations along an ordinary street (\cref{fig:villages}).
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figures/photos/detroit.jpg}
+    \caption{Tiny Homes Detroit, Michigan: houses on permanent foundations}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figures/photos/rosies.jpg}
+    \caption{Rosie's Tiny House Village, Seattle: an urban infill village}
+  \end{subfigure}\\[0.6em]
+  \begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figures/photos/dignity.jpg}
+    \caption{Dignity Village, Portland: self-built micro-dwellings and raised beds}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figures/photos/wohnbox.jpg}
+    \caption{\enquote{Wohnbox}, Ludmannsdorf, Austria: 31\,m$^2$ timber house on a foundation}
+  \end{subfigure}
+  \caption{Tiny houses on permanent foundations and in communities, the configurations that can meet
+  LEED MPR~1. Villages (a--c) can aggregate floor area above the 1{,}000\ft{} threshold of MPR~3.
+  \photo{Photos: (a) Andrew Jameson, CC~BY-SA~4.0; (b) Joe Mabel, CC~BY-SA~4.0; (c) Seattle City
+  Council, CC0; (d) Naturpuur, CC~BY-SA~4.0; all via Wikimedia Commons.}}
+  \label{fig:villages}
+\end{figure}
+
+\subsection{Design exemplars}
+
+Two European exemplars show where v5's priorities point. Renzo Piano's \emph{Diogene} for Vitra
+(\cref{fig:spectrum}d) is a 7.5\msq{} retreat of $2.5\times3$\,m and about 1.2\,t, with a cross-laminated
+timber interior, aluminium cladding, triple glazing, solar panels, rainwater reuse and a composting
+toilet \autocite{diogene}. It anticipates almost every v5 decarbonisation credit, although at that size it
+is a retreat rather than a dwelling unit. The \emph{KODA} house by Kodasema (Estonia, 2015--16) is a
+25\msq{} transportable unit with vacuum-insulated concrete panels, quadruple glazing and roof PV aimed at
+annual energy neutrality \autocite{koda}. Its transportability illustrates the MPR~1 tension: a unit
+designed to be relocated is excluded from LEED, even if each installation is permanent in practice.
+
+% =====================================================================
+\section{Implementation routes}\label{sec:routes}
+
+Given the eligibility constraints of \cref{sec:eligibility}, we propose three routes (\cref{fig:decision}).
+
+\subsection{Route A: aggregated village under LEED v5 BD+C}
+
+A village of 30 tiny houses of 37\msq{} has more than 1{,}100\msq{} of floor area, well above the
+1{,}000\ft{} (93\msq{}) threshold of MPR~3, especially when a shared community building is included.
+Treating the village as a single project, with one LEED boundary and one owner (a municipality, a
+cooperative or a non-profit), would allow v5 BD+C New Construction to be used. Shared assessments
+(climate resilience, human impact, carbon), shared commissioning and a shared PV array and battery would
+reduce the cost per home. The caveat is significant: USGBC guidance directs residential buildings of three
+floors or fewer to v4/v4.1, and whether GBCI would accept a group of detached single-storey dwellings under
+BD+C is not established. Project teams should request a formal ruling before registering.
+
+\subsection{Route B: individual homes under v4.1, designed to v5}
+
+For an individual tiny house on a permanent foundation, LEED v4.1 Residential Single Family is the
+available certification today. It has no area minimum, rewards small homes through its energy budget, and
+can be pursued in batches; USGBC certification fees for a single home are \$225 for members and \$300 for
+non-members, plus registration and the fees of a LEED Green Rater, who must work through a LEED
+Residential Provider \autocite{usgbcfees,usgbccerthomes}. Designing to v5 criteria in parallel
+(electrification, 100\,\% renewables, embodied-carbon quantification, resilience and human-impact
+assessments) positions the project for a future v5 residential system.
+
+\subsection{Route C: v5-aligned design without certification}
+
+For THOWs that are designed to move, and for self-builders for whom certification costs are prohibitive,
+LEED v5 can still serve as a structured design and verification framework. Owners can document the same
+evidence (an embodied-carbon calculation, a blower-door test, a year of metered energy and water data),
+and publish it. This route provides no third-party label, but it captures much of the environmental value
+of the system.
+
+\subsection{An indicative scorecard}
+
+\Cref{tab:scorecard} gives an \emph{illustrative} LEED v5 BD+C New Construction scorecard for a
+hypothetical village of 30 all-electric tiny houses on foundations, on an infill site with frequent
+transit, with a shared community building, PV and battery. The ranges are the author's estimates, based
+on the credit requirements \autocite{usgbc2026bdc} and the project characteristics described above; they
+are not a USGBC assessment and have not been reviewed by a LEED Green Rater.
+
+\begin{table}[t]
+  \centering\small
+  \caption{Indicative LEED v5 BD+C New Construction scorecard for a hypothetical tiny-house village
+  (author's estimate; for discussion only).}
+  \label{tab:scorecard}
+  \begin{tabularx}{\textwidth}{@{}l c c Y@{}}
+    \toprule
+    \textbf{Category} & \textbf{Available} & \textbf{Estimate} & \textbf{Main assumptions} \\
+    \midrule
+    Integrative Process (IP)      & 1  & 1     & Integrative design workshop with residents. \\
+    Location \& Transportation (LT) & 15 & 7--11 & Infill site with frequent transit; few parking spaces. \\
+    Sustainable Sites (SS)        & 11 & 5--8  & Small footprint, pervious paths, resilient site design. \\
+    Water Efficiency (WE)         & 9  & 5--8  & Per-unit metering, low-flow fixtures, rainwater reuse. \\
+    Energy \& Atmosphere (EA)     & 33 & 20--28& EAc1 5, EAc4 5, EAc6 2; EAc3 limited by 90.1 fit. \\
+    Materials \& Resources (MR)   & 18 & 9--14 & Timber and bio-based insulation, LCA, reuse. \\
+    Indoor Env.\ Quality (EQ)     & 13 & 7--10 & Balanced ERV, low-emitting materials, daylight. \\
+    Project Priorities (PR)       & 10 & 3--6  & Innovation in sufficiency metrics; LEED AP. \\
+    \midrule
+    \textbf{Total}                & \textbf{110} & \textbf{57--86} & \textbf{Gold to Platinum, if Platinum minimums are met} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Implementation roadmap}\label{sec:roadmap}
+
+\Cref{fig:roadmap} summarises how a project team would implement LEED v5 in a tiny-house project, mapping
+project phases to the v5 prerequisites and credits.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      phase/.style={draw=leaf,fill=leaf,text=white,font=\footnotesize\sffamily\bfseries,
+                    minimum width=27mm,minimum height=8mm,align=center,rounded corners=2pt},
+      task/.style={draw=moss,fill=mist,font=\scriptsize\sffamily,text width=25mm,align=left,
+                   rounded corners=2pt,inner sep=3pt,anchor=north},
+      a/.style={-{Stealth[length=2mm]},thick,slate}]
+    \node[phase] (p1) at (0,0) {1. Feasibility};
+    \node[phase] (p2) at (3.05,0) {2. Design};
+    \node[phase] (p3) at (6.1,0) {3. Construction};
+    \node[phase] (p4) at (9.15,0) {4. Verification};
+    \node[phase] (p5) at (12.2,0) {5. Operation};
+    \foreach \i/\j in {p1/p2,p2/p3,p3/p4,p4/p5} \draw[a] (\i) -- (\j);
+    \node[task] at (0,-0.65) {Choose route A/B/C (\cref{fig:decision})\\ Confirm MPRs; GBCI ruling for villages\\ IPp1 climate risk\\ IPp2 human impact\\ Site and LT screening};
+    \node[task] at (3.05,-0.65) {Envelope and airtightness targets (EAc2)\\ All-electric systems (EAc1, EAp1)\\ PV and battery sizing (EAc4, EAc6)\\ MRp2 embodied carbon, MRc2 options\\ Ventilation and materials (EQ, MRc3)};
+    \node[task] at (6.1,-0.65) {Construction IAQ plan (EQp1)\\ Waste tracking\\ EPD collection (MRc4)\\ Mid-build blower-door test\\ Refrigerant inventory (EAp5)};
+    \node[task] at (9.15,-0.65) {Commissioning (EAp3, EAc5)\\ Final blower-door test\\ Balanced-ventilation TAB report\\ As-built LCA and documentation};
+    \node[task] at (12.2,-0.65) {5 years of energy reporting (EAp4)\\ Water and leak monitoring (WEc1)\\ Occupant feedback\\ Per-person energy and carbon disclosure};
+  \end{tikzpicture}
+  \caption{Implementation roadmap for LEED v5 in tiny-house projects, mapping phases to prerequisites
+  and credits. Proposed by the author.}
+  \label{fig:roadmap}
+\end{figure}
+
+Three points deserve emphasis. First, the route and the climate-resilience and human-impact
+assessments must be settled at feasibility, because they shape siting, foundations and anchorage, and,
+for villages, require a single owner, a contiguous boundary and a GBCI ruling. Second, the four Platinum
+levers (no on-site combustion with COP $\geq$ 1.8, high efficiency, 100\,\% renewable supply and a 20\,\%
+embodied-carbon reduction) should be fixed in design; for a tiny house they are easier to meet than the
+per-area efficiency metrics. Third, factory-built tiny houses can integrate airtightness testing, EPD
+collection and quality control into production, and villages can commission and test at scale, which
+lowers the cost of verification. In operation, we recommend publishing energy and carbon \emph{per
+occupant} alongside the five years of reporting required by \credit{EAp4}.
+
+% =====================================================================
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Barriers}
+
+\textbf{Scope.} The main barrier is not technical but institutional: v5 has no residential system, BD+C
+has a floor-area minimum and LEED excludes movable buildings. Until USGBC releases a v5 residential system,
+tiny-house projects must work around these rules.
+
+\textbf{Reference standards.} v5 BD+C anchors energy performance in ASHRAE~90.1. For detached dwellings,
+residential codes and RESNET-based rating are the norm; a v5 residential system would likely need a
+residential reference, as v4.1 Residential uses the LEED Energy Budget and the HERS Index
+\autocite{usgbc2020sf}.
+
+\textbf{Cost of verification.} Commissioning, energy modelling, life-cycle assessment and rater fees are
+largely fixed costs. Spread over 37\msq{}, they can be a significant share of the construction budget. This
+favours aggregated projects and factory production, where the same documentation can be reused across many
+units.
+
+\textbf{Metrics.} As \cref{sec:physics} shows, per-area metrics penalise small buildings, while their
+benefits appear per person and per unit of land. LEED for Homes in 2008 corrected for this through the Home
+Size Adjustment; v5 BD+C does not.
+
+\textbf{Equity.} Many tiny-house villages provide transitional or affordable housing. v5's Human Impact
+Assessment and the location-efficient affordable housing path of the Location and Transportation category make this
+relevant, but certification costs must not compete with the social purpose of these projects.
+
+\subsection{Recommendations}
+
+\textbf{For USGBC:} (1) publish a v5 residential system, or a v5 BD+C adaptation for groups of small
+dwellings, with a residential energy reference; (2) restore a size or sufficiency mechanism, for example
+points or threshold adjustments based on floor area per occupant; (3) clarify how MPR~1 applies to
+transportable units installed permanently, as for modular buildings; and (4) allow sampling of
+commissioning and airtightness testing for repeated factory-built units.
+
+\textbf{For designers and builders:} treat the four Platinum levers (electrification, efficiency,
+renewables and embodied carbon) as the design brief; drop propane; measure airtightness; quantify
+embodied carbon, including the chassis; and report data per occupant.
+
+\textbf{For municipalities and housing providers:} plan tiny-house villages as single projects with a
+shared boundary, infrastructure and operator, which makes LEED v5 certification feasible and spreads its
+fixed costs.
+
+\subsection{Limitations}
+
+This study is a document analysis, not an empirical certification exercise. The applicability ratings,
+the PV curve of \cref{fig:pv} and the scorecard of \cref{tab:scorecard} are the author's estimates and
+have not been reviewed by GBCI or a LEED Green Rater. Some statements about USGBC policy (the Help Centre
+guidance on residential projects, the v5 BD+C certification thresholds, the decarbonisation share) were
+found only in secondary sources and are marked as such. LEED v5 is new, and its rules and their
+interpretation will evolve.
+
+% =====================================================================
+\section{Conclusions}\label{sec:conclusions}
+
+LEED v5 and the tiny-house movement share a goal: reducing the carbon footprint of buildings while
+improving quality of life. On paper, a well-designed tiny house aligns closely with v5: it can be fully
+electric, powered entirely by renewables from its own roof, built mainly from timber and bio-based
+materials, and monitored easily. Measured data show per-person energy and carbon footprints far below
+those of conventional homes.
+
+Yet a single tiny house cannot today be certified under LEED v5. The system has no residential version,
+the BD+C adaptation requires 1{,}000\ft{} of floor area, LEED excludes buildings designed to move, and the
+per-area logic of ASHRAE~90.1 hides the main benefit of small homes. We have proposed three routes:
+aggregating villages into a single BD+C project, certifying individual homes under v4.1 Residential while
+designing to v5, and using v5 as a voluntary framework. The first is the most promising for v5 itself, and
+should be confirmed with GBCI. In the longer term, a v5 residential system with a sufficiency metric would
+allow LEED to recognise what tiny houses do best: using less.
+
+\section*{Notes}
+All sources were last checked on 4~December~2026. All facts are cited; author estimates are marked as such.
+The text is licensed under CC~BY~4.0; photographs keep their own licences (\cref{app:credits}).
+
+% ---------------------------------------------------------------- refs
+{\footnotesize\printbibliography[heading=bibnumbered,title={References},prenote=accessnote]}
+
+% ---------------------------------------------------------------- appendix
+\appendix
+\section{Image credits}\label{app:credits}
+{\scriptsize
+All photographs were retrieved from Wikimedia Commons (file names below) on 4~December~2026 and only
+resized. CC~BY-SA images remain under their original licences
+(\url{https://creativecommons.org/licenses/}).\par\smallskip
+\begin{tabularx}{\textwidth}{@{}L{3.3cm}Y L{2.2cm}@{}}
+  \toprule
+  \textbf{Figure} & \textbf{Author; Commons file} & \textbf{Licence} \\
+  \midrule
+  \ref{fig:spectrum}a,b Portland tiny house & Tammy (Flickr: RowdyKittens); \texttt{Tiny\_house,\_Portland.jpg}, \texttt{Tiny\_house\_interior,\_Portland.jpg} & CC BY 2.0 \\
+  \ref{fig:spectrum}c Tiny des collines & Trougnouf (Benoit Brummer); \texttt{Tiny\_des\_collines\_(DSC02109).jpg} & CC BY 4.0 \\
+  \ref{fig:spectrum}d Diogene & Bea Phi; \texttt{Diogene\_by\_Renzo\_Piano\_exterior.jpg} & CC BY-SA 4.0 \\
+  \ref{fig:solar}a Solar Decathlon 2017 & Cody Williams, Garrett Bourcier / U.S.\ DOE Solar Decathlon; \texttt{MG\_4370\_(37161331300).jpg} & Public domain \\
+  \ref{fig:solar}b Local-materials tiny house & AcornToOak; \texttt{Tiny\_House\_built\_from\_Local\_Materials.jpg} & CC BY-SA 4.0 \\
+  \ref{fig:villages}a Tiny Homes Detroit & Andrew Jameson; \texttt{Detroit\_Tiny\_Houses\_1.jpg} & CC BY-SA 4.0 \\
+  \ref{fig:villages}b Rosie's Village & Joe Mabel; \texttt{Rosie's\_Village\_01.jpg} & CC BY-SA 4.0 \\
+  \ref{fig:villages}c Dignity Village & Seattle City Council; \texttt{Dignity\_Village\_tour5\_(14111686131).jpg} & CC0 1.0 \\
+  \ref{fig:villages}d Wohnbox & Naturpuur; \texttt{Tiny\_house,\_Wohnbox,\_Ludmannsdorf,\_K\"arnten.jpg} & CC BY-SA 4.0 \\
+  \bottomrule
+\end{tabularx}
+}
+
+\end{document}
